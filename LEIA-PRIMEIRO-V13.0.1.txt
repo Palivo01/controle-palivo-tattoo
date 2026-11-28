@@ -1,0 +1,8 @@
+PALIVO TATTOO CONTROLE V13.0.1
+
+Atualização de interface sobre a V13.0.0. NÃO há novo SQL para executar.
+Se a V13.0.0 já está funcionando, apenas substitua os arquivos do repositório controle-palivo-tattoo pelo conteúdo deste ZIP.
+Preserve assets dentro de sua pasta. Não envie ao site institucional palivotattoo.com.br.
+O SQL da V13.0.0 permanece no pacote somente para instalações ainda na V12.2.0.
+Esta atualização não altera vendas, estoque nem dados de agendamento no banco.
+A união de histórico é somente visual. Registros sem vínculo ou correspondência única continuam separados.

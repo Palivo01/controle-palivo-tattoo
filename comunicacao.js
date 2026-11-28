@@ -12,31 +12,23 @@ function openWhatsappMenu(id){
  $("whatsappMenuOptions").innerHTML=(active?`<button type="button" class="btn ghost" data-message-kind="confirmation">Confirmar agendamento</button><button type="button" class="btn ghost" data-message-kind="appointment">Lembrar horário</button>${!a.sinal_pago?'<button type="button" class="btn ghost" data-message-kind="deposit">Lembrar sinal</button>':""}`:"")+'<button type="button" class="btn whatsapp-btn" data-message-kind="chat">'+whatsappIcon()+' Falar no WhatsApp</button>';
  $("whatsappMenuDialog").showModal();
 }
+function appointmentLocation(a){
+ return Store.load().locais_estudio?.[a.cidade] || DEFAULT_STUDIO_LOCATIONS[a.cidade] || "Localização a confirmar com o estúdio.";
+}
 function appointmentConfirmation(a,c){
  const hasTotal=a.valor_total!==null&&a.valor_total!==undefined&&Number.isFinite(Number(a.valor_total)),total=Number(a.valor_total),deposit=a.sinal_pago?Number(a.sinal_valor)||0:0;
  const signal=a.sinal_pago?`Sinal pago: ${money(deposit)}`:"Sinal: pendente";
  const prices=hasTotal?`\nValor combinado: ${money(total)}\nRestante na sessão: ${money(Math.max(0,total-deposit))}`:"\nValor da tattoo e restante na sessão: a combinar";
- const location=Store.load().locais_estudio?.[a.cidade];
- return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nSua tattoo está agendada!\n\nData: ${formatDate(a.data)}\nHorário: ${formatTime(a.hora)}\nCidade: ${a.cidade}\n${signal}${prices}\n\nLocalização do estúdio: ${location||"vou te enviar por aqui antes da sessão."}\n\nSe precisar ajustar algum detalhe, me avise por aqui. Estou te esperando!`;
+ const location=appointmentLocation(a);
+ return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nSua tattoo está agendada!\n\nData: ${formatDate(a.data)}\nHorário: ${formatTime(a.hora)}\nCidade: ${a.cidade}\n${signal}${prices}\n\nLocalização do estúdio: ${location}\n\nSe precisar ajustar algum detalhe, me avise por aqui. Estou te esperando!`;
 }
 function initCommunicationTools(){
- $("refreshData").innerHTML=actionIcon("refresh");$("studioSettingsButton").innerHTML=actionIcon("pin");
+ $("refreshData").innerHTML=actionIcon("refresh");
  $("whatsappMenuOptions").onclick=e=>{
   const b=e.target.closest("[data-message-kind]");if(!b)return;const id=whatsappMenuAppointment,a=Store.load().agendamentos.find(a=>a.id===id);if(!a)return;
   $("whatsappMenuDialog").close();const kind=b.dataset.messageKind;
   if(kind==="chat"){
    try{const c=Store.load().clientes.find(c=>c.id===a.cliente_id);launchClientWhatsapp(a.cliente_id,`Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!`)}catch(err){toast(err.message,"error")}
   }else openAppointmentMessage(id,kind);
- };
- $("studioSettingsButton").onclick=()=>{
-  if(!isAdmin())return;const locais=Store.load().locais_estudio||{};
-  for(const [city,id] of [["Jacobina","studioJacobina"],["Umburanas","studioUmburanas"],["Ourolândia","studioOurolandia"]])$(id).value=locais[city]||"";
-  $("studioSettingsError").hidden=true;$("studioSettingsDialog").showModal();
- };
- $("studioSettingsForm").onsubmit=async e=>{
-  e.preventDefault();if(!isAdmin())return;const form=e.currentTarget,locais={Jacobina:$("studioJacobina").value.trim(),Umburanas:$("studioUmburanas").value.trim(),"Ourolândia":$("studioOurolandia").value.trim()};
-  $("studioSettingsError").hidden=true;
-  try{for(const value of Object.values(locais))if(value&&!/^https:\/\/[^\s]+$/i.test(value))throw new Error("Use links completos começando com https://.");setBusy(form,true);await Store.saveStudioLocations(locais);await Store.refresh();$("studioSettingsDialog").close();toast("Localizações salvas.")}
-  catch(err){$("studioSettingsError").textContent=err.message;$("studioSettingsError").hidden=false}finally{setBusy(form,false)}
  };
 }

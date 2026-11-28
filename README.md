@@ -1,16 +1,22 @@
-# Palivo Tattoo Controle V13.0.0
+# Palivo Tattoo Controle V13.0.1
 
 Aplicação estática conectada ao Supabase. Esta entrega não foi publicada nem executada no banco real.
 
 ## Instalação
 
-1. A base necessária é V12.2.0, com o pós-venda já ativado.
-2. Abra o projeto Supabase do Controle, SQL Editor, nova consulta. Cole TODO o conteúdo de ATUALIZAR-SUPABASE-V13.0.0.sql e execute.
-3. Aguarde: V13.0.0 ativada. Vendas e estoque preservados.
-4. Extraia o ZIP e envie seu conteúdo à raiz do repositório controle-palivo-tattoo, substituindo os arquivos. Preserve a pasta assets. Não envie ao repositório do site institucional.
-5. Aguarde a hospedagem publicar e confira V13.0.0 no topo do Controle.
+Com V13.0.0 já instalada: envie o conteúdo deste ZIP à raiz do repositório controle-palivo-tattoo e confira V13.0.1 no topo. Mantenha assets na pasta. Não há novo SQL.
 
-Não há npm install ou etapa de compilação. O upload no GitHub não executa SQL.
+O SQL V13.0.0 foi preservado apenas para quem ainda está na V12.2.0. Não é necessário executá-lo novamente nesta atualização.
+
+## Ajustes V13.0.1
+
+- Localizações apenas nas mensagens, escolhidas pela cidade da sessão. Retirado o botão de localização do cabeçalho.
+- Lembrete direto, com data, horário e mapa. Confirmação mantém sinal e saldo.
+- Checkboxes juntos, ações em linha no PC e Concluir azul. Autoria retirada da interface, preservada no banco.
+- Histórico reúne venda e agendamento vinculado. Para registros antigos sem vínculo, só reúne um agendamento concluído e uma venda quando a correspondência de cliente, data e cidade é única. Casos ambíguos, faltas, cancelamentos e agendamentos sem venda são mantidos.
+- Nenhuma atualização de dados antigos, estoque ou faturamento.
+
+Validação: 79 verificações automatizadas de interface e lógica, sintaxe dos scripts e conferência visual de card com dados fictícios em larguras de PC e celular. Não foi realizado teste com login ou dados de produção.
 
 ## Relatórios
 
@@ -37,7 +43,7 @@ O sinal continua informativo e não é somado novamente ao financeiro.
 Após um novo agendamento, abre a confirmação para revisar e enviar. Não há envio automático.
 Informe Valor combinado para a mensagem calcular o restante na sessão, descontando apenas sinal marcado como pago. Sem valor combinado, a mensagem informa que o valor está a combinar.
 O ícone do WhatsApp reúne Confirmar agendamento, Lembrar horário, Lembrar sinal (quando pendente) e Falar no WhatsApp.
-A localização usa a cidade do atendimento, não a residência do cliente. As três localizações fornecidas estão pré-configuradas com links compactos do Google Maps por coordenadas. No ícone de localização, podem ser editadas.
+A localização usa a cidade do atendimento, não a residência do cliente. As três localizações fornecidas estão pré-configuradas com links compactos do Google Maps por coordenadas. Os links são incluídos nas mensagens de confirmação e lembrete.
 
 ## Pós-venda
 

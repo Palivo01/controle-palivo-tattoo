@@ -106,3 +106,13 @@ a.whatsapp-contact,a.whatsapp-contact:hover,a.whatsapp-contact:focus,a.whatsapp-
 .compact-action{width:42px;height:42px;padding:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #4a402d;border-radius:11px}.compact-action.danger{color:#ea9a92}.sale-actions .ui-icon{width:17px;height:17px}.appointment-actions>.compact-action{flex:0 0 42px;min-width:42px}
 
 .pix-schedule-row>label,.receivable-row>div:first-child{min-width:0;overflow-wrap:anywhere}@media(max-width:760px){.pix-schedule-row{grid-template-columns:75px minmax(0,1fr) minmax(0,1.4fr)}}
+
+/* V13.0.1: agenda compacta */
+.appointment-checks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.appointment-checks .art-ready-control.compact{margin:0;min-height:36px}
+.appointment-actions{flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.appointment-actions .btn{flex:0 0 auto;white-space:nowrap;min-height:44px}
+.btn.complete-action{background:linear-gradient(135deg,#245b97,#3074bb);color:#fff;border:1px solid #5496d4;box-shadow:0 4px 12px #12385d40}
+@media(min-width:1101px){.appointment-actions{flex-wrap:nowrap}}
+@media(max-width:1100px) and (min-width:761px){.appointment-card{flex-wrap:wrap}.appointment-actions{flex-basis:100%}}
+@media(max-width:760px){.appointment-actions{width:100%;justify-content:flex-start}.appointment-actions .btn{flex:0 1 auto}.appointment-main{min-width:0}.appointment-checks{gap:6px}.appointment-checks .art-ready-control.compact{font-size:11px;padding:7px 8px}}

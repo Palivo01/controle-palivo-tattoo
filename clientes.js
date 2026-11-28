@@ -101,7 +101,7 @@ function launchClientWhatsapp(id,message){
   tab.opener=null;tab.location.href=url;
 }
 function appointmentMessage(a,c){
-  return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nPassando para lembrar da sua tattoo\n\nData: ${formatDate(a.data)}\nHorário: ${formatTime(a.hora)}\nCidade: ${a.cidade}\n\nEstá tudo certo para o nosso encontro? Se precisar falar sobre algum detalhe, é só responder por aqui!`;
+  return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nPassando para lembrar da sua tattoo\n\nData: ${formatDate(a.data)}\nHorário: ${formatTime(a.hora)}\nCidade: ${a.cidade}\n\nLocalização do estúdio: ${appointmentLocation(a)}\n\nTudo certo com nosso horário! Nos encontramos já já para nossa sessão de tattoo!`;
 }
 function depositReminderMessage(a,c,value=a.sinal_valor){
   const amount=Number(value),label=Number.isFinite(amount)&&amount>0?money(amount):"50% do valor da tatuagem";
