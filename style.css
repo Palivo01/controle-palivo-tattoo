@@ -137,3 +137,19 @@ a.whatsapp-contact,a.whatsapp-contact:hover,a.whatsapp-contact:focus,a.whatsapp-
 .appointment-actions{width:100%;justify-content:flex-start;gap:7px;flex-wrap:wrap}.appointment-actions .btn{padding:10px 14px;min-height:42px}
 .appointment-actions .whatsapp-action-icon{height:42px;width:42px;flex-basis:42px}
 }
+
+/* V13.0.3: ações na lateral direita */
+.appointment-card{grid-template-columns:minmax(0,1fr) 74px;gap:10px 12px}
+.appointment-time{grid-column:1/-1;min-width:0}.appointment-time .appointment-date{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.appointment-actions{grid-column:2;grid-row:2;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;width:74px;gap:6px}
+.appointment-actions .btn{width:74px;min-height:40px;padding:8px 4px;font-size:10px;white-space:normal;flex:none}
+.appointment-actions .compact-action,.appointment-actions .whatsapp-action-icon{width:40px;min-width:40px;height:40px;flex:0 0 40px;padding:9px}
+.appointment-main{grid-column:1;grid-row:2;align-self:center;min-width:0}
+@media(max-width:760px){
+.appointment-card{grid-template-columns:minmax(0,1fr) 66px;gap:8px 10px;padding:12px}
+.appointment-time .appointment-date{font-size:12px}
+.appointment-actions{width:66px;gap:6px}.appointment-actions .btn{width:66px;padding:8px 3px;font-size:10px}
+.appointment-heading{gap:6px}.appointment-heading h3{font-size:15px}
+.appointment-main .client-meta{gap:6px;flex-wrap:wrap}.appointment-main .whatsapp-contact{max-width:100%;font-size:11px}
+.appointment-checks{gap:6px}.appointment-checks .art-ready-control.compact{padding:6px;font-size:10px;gap:6px!important}
+}

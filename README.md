@@ -1,16 +1,16 @@
-# Palivo Tattoo Controle V13.0.2
+# Palivo Tattoo Controle V13.0.3
 
 Aplicação estática conectada ao Supabase. Esta entrega não foi publicada nem executada no banco real.
 
 ## Instalação
 
-Com V13.0.0 já instalada: envie o conteúdo deste ZIP à raiz do repositório controle-palivo-tattoo e confira V13.0.2 no topo. Mantenha assets na pasta. Não há novo SQL.
+Com V13.0.0 já instalada: envie o conteúdo deste ZIP à raiz do repositório controle-palivo-tattoo e confira V13.0.3 no topo. Mantenha assets na pasta. Não há novo SQL.
 
 O SQL V13.0.0 foi preservado apenas para quem ainda está na V12.2.0. Não é necessário executá-lo novamente nesta atualização.
 
-## Ajustes V13.0.2
+## Ajustes V13.0.3
 
-Data, horário inicial e final e duração numa faixa horizontal. Retirada a coluna lateral. Card mais baixo, sem repetir Sinal pendente. Quando pago, o valor fica junto do checkbox.
+Ações empilhadas à direita, tanto no celular quanto no PC. Faixa superior no formato Dia da semana - DD/MM/AAAA - H:MM. O dia da semana é calculado pela data real. Horário final e duração continuam no cadastro e na dica da data. Nenhuma alteração no banco.
 
 ## Ajustes preservados
 
@@ -20,7 +20,7 @@ Data, horário inicial e final e duração numa faixa horizontal. Retirada a col
 - Histórico reúne venda e agendamento vinculado. Para registros antigos sem vínculo, só reúne um agendamento concluído e uma venda quando a correspondência de cliente, data e cidade é única. Casos ambíguos, faltas, cancelamentos e agendamentos sem venda são mantidos.
 - Nenhuma atualização de dados antigos, estoque ou faturamento.
 
-Validação: 82 verificações automatizadas de interface e lógica, sintaxe dos scripts e conferência visual de card com dados fictícios em larguras de PC e celular. Não foi realizado teste com login ou dados de produção.
+Validação: 83 verificações automatizadas de interface e lógica, sintaxe dos scripts e conferência visual de card com dados fictícios em larguras de PC e celular. Não foi realizado teste com login ou dados de produção.
 
 ## Relatórios
 
