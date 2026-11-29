@@ -1,14 +1,18 @@
-# Palivo Tattoo Controle V13.0.3
+# Palivo Tattoo Controle V13.0.4
 
 Aplicação estática conectada ao Supabase. Esta entrega não foi publicada nem executada no banco real.
 
 ## Instalação
 
-Com V13.0.0 já instalada: envie o conteúdo deste ZIP à raiz do repositório controle-palivo-tattoo e confira V13.0.3 no topo. Mantenha assets na pasta. Não há novo SQL.
+Com V13.0.0 já instalada: envie o conteúdo deste ZIP à raiz do repositório controle-palivo-tattoo e confira V13.0.4 no topo. Mantenha assets na pasta. Não há novo SQL.
 
 O SQL V13.0.0 foi preservado apenas para quem ainda está na V12.2.0. Não é necessário executá-lo novamente nesta atualização.
 
-## Ajustes V13.0.3
+## Ajustes V13.0.4
+
+Botão Concluir substituído por ícone de confirmação em quadrado azul de 40 × 40, com nome acessível e dica ao passar o mouse.
+
+## Ajustes anteriores
 
 Ações empilhadas à direita, tanto no celular quanto no PC. Faixa superior no formato Dia da semana - DD/MM/AAAA - H:MM. O dia da semana é calculado pela data real. Horário final e duração continuam no cadastro e na dica da data. Nenhuma alteração no banco.
 

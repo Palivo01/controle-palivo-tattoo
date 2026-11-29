@@ -153,3 +153,7 @@ a.whatsapp-contact,a.whatsapp-contact:hover,a.whatsapp-contact:focus,a.whatsapp-
 .appointment-main .client-meta{gap:6px;flex-wrap:wrap}.appointment-main .whatsapp-contact{max-width:100%;font-size:11px}
 .appointment-checks{gap:6px}.appointment-checks .art-ready-control.compact{padding:6px;font-size:10px;gap:6px!important}
 }
+
+/* V13.0.4: concluir como ícone quadrado azul */
+.appointment-actions .complete-action{width:40px;min-width:40px;height:40px;min-height:40px;flex:0 0 40px;padding:9px;background:linear-gradient(135deg,#245b97,#3074bb);color:#fff;border:1px solid #5496d4;box-shadow:0 4px 12px #12385d40;border-radius:11px}
+.appointment-actions .complete-action .ui-icon{width:20px;height:20px}
