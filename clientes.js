@@ -104,11 +104,11 @@ function appointmentMessage(a,c){
  const venue=appointmentVenue(a.cidade);
  return `${whatsappGreeting(c.nome)}
 
-\u269C\uFE0F Passando para lembrar da sua tattoo
+Passando para lembrar da sua tattoo
 
-\uD83D\uDDD3\uFE0F *Data:* ${formatDate(a.data)}
-\uD83D\uDD5C *Horário:* ${formatTime(a.hora)}
-\uD83D\uDCCD *Cidade:* ${a.cidade} | ${venue}
+*Data:* ${formatDate(a.data)}
+*Horário:* ${formatTime(a.hora)}
+*Cidade:* ${a.cidade} | ${venue}
 
 _Tudo certo com nosso horário!_
 _Nos encontramos logo mais para nossa sessão de tattoo!_

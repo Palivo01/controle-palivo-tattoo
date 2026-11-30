@@ -1,18 +1,22 @@
-# Palivo Tattoo Controle V13.0.5
+# Palivo Tattoo Controle V13.0.6
 
 Aplicação estática conectada ao Supabase. Esta entrega não foi publicada nem executada no banco real.
 
 ## Instalação
 
-Com V13.0.0 já instalada: envie o conteúdo deste ZIP à raiz do repositório controle-palivo-tattoo e confira V13.0.5 no topo. Mantenha assets na pasta. Não há novo SQL.
+Com V13.0.0 já instalada: envie o conteúdo deste ZIP à raiz do repositório controle-palivo-tattoo e confira V13.0.6 no topo. Mantenha assets na pasta. Não há novo SQL.
 
 O SQL V13.0.0 foi preservado apenas para quem ainda está na V12.2.0. Não é necessário executá-lo novamente nesta atualização.
 
-## Ajustes V13.0.5
+## Ajustes V13.0.6
+
+Removidos os emojis das mensagens de confirmação e lembrete, pois chegam como caracteres de substituição no WhatsApp do usuário. Preservados negrito, itálico, nomes, títulos, datas, sinal, saldo, condições e links. Sem alteração no banco e sem envio real. O teste local de codificação não comprova o comportamento do aplicativo WhatsApp.
+
+## Ajustes de mensagens anteriores
 
 Confirmação com sinal esperado de 50% do valor combinado e condições de reserva, sem localização. Quando o sinal já foi pago, informa o valor real registrado e o saldo restante. Sem valor combinado, não inventa sinal em reais. Cálculo somente para a mensagem, sem alterar venda, sinal salvo ou estoque.
 
-Lembrete inclui localização da cidade de atendimento: Clínica Mãe em Ourolândia; Palivo Tattoo Studio em Jacobina e Umburanas. Nomes em negrito nas mensagens; títulos em negrito e ênfases do WhatsApp. Emojis definidos por sequências Unicode, link enviado com encodeURIComponent. Conferido texto antes/depois de codificar o link, sem envio real ao WhatsApp.
+Lembrete inclui localização da cidade de atendimento: Clínica Mãe em Ourolândia; Palivo Tattoo Studio em Jacobina e Umburanas. Nomes em negrito nas mensagens; títulos em negrito e ênfases do WhatsApp. Link enviado com encodeURIComponent. Emojis retirados na V13.0.6 após falha observada no WhatsApp.
 
 ## Ajustes anteriores
 

@@ -28,12 +28,12 @@ function appointmentConfirmation(a,c){
  const balance=a.sinal_pago&&hasTotal?`\n*Restante na sessão:* ${money(Math.max(0,total-paid))}`:"";
  return `${whatsappGreeting(c.nome)}
 
-\u269C\uFE0F_Sua tattoo está agendada!_\u269C\uFE0F
+_Sua tattoo está agendada!_
 
-\uD83D\uDDD3\uFE0F *Data:* ${formatDate(a.data)}
-\uD83D\uDD5C *Horário:* ${formatTime(a.hora)}
-\uD83D\uDCCD *Cidade:* ${a.cidade}
-\uD83D\uDCB5 *Valor combinado:* ${hasTotal?money(total):"a combinar"}
+*Data:* ${formatDate(a.data)}
+*Horário:* ${formatTime(a.hora)}
+*Cidade:* ${a.cidade}
+*Valor combinado:* ${hasTotal?money(total):"a combinar"}
 
 ${signal}${balance}
 
