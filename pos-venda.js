@@ -17,7 +17,7 @@ function followupTasks(rows,today=followupToday()){
 }
 function makeFollowupMessage(row,stage){
  const date=formatDate(row.data_atendimento);
- return stage===5?`Olá, ${row.nome}! Aqui é do Palivo Tattoo Studio!\n\nPassando para saber como você está e como está a cicatrização da tattoo que fizemos em ${date}.\n\nComo foram esses primeiros dias? Ficou alguma dúvida sobre os cuidados? Me conta e, se puder, envie uma foto para eu acompanhar de perto.\n\nEstou por aqui para te ajudar!`:`Olá, ${row.nome}! Aqui é do Palivo Tattoo Studio!\n\nComo está a tattoo que fizemos em ${date}? Quero saber como foi a cicatrização até aqui e se ficou alguma dúvida.\n\nSe puder, me envie uma foto para eu conferir como ela está. Mesmo que pareça cicatrizada, continue seguindo os cuidados que combinamos.\n\nObrigado pela confiança no meu trabalho!${returnInvitation(row)}`;
+ return stage===5?`${whatsappGreeting(row.nome)}\n\nPassando para saber como você está e como está a cicatrização da tattoo que fizemos em ${date}.\n\nComo foram esses primeiros dias? Ficou alguma dúvida sobre os cuidados? Me conta e, se puder, envie uma foto para eu acompanhar de perto.\n\nEstou por aqui para te ajudar!`:`${whatsappGreeting(row.nome)}\n\nComo está a tattoo que fizemos em ${date}? Quero saber como foi a cicatrização até aqui e se ficou alguma dúvida.\n\nSe puder, me envie uma foto para eu conferir como ela está. Mesmo que pareça cicatrizada, continue seguindo os cuidados que combinamos.\n\nObrigado pela confiança no meu trabalho!${returnInvitation(row)}`;
 }
 function couponEligible(row,today=followupToday()){
  const age=followupAge(row.data_atendimento,today);return !!row.etapa5?.realizado&&!!row.etapa15?.realizado&&age>=15&&age<=60;
@@ -27,7 +27,7 @@ function couponActive(row,today=followupToday()){
 }
 function returnDeadline(row){return row.cupom?.expira_em||calendarDay(row.data_atendimento,60)}
 function returnInvitation(row){return `\n\nE quero continuar fazendo parte da sua história! Já pensou na próxima tattoo? Separei 20% de desconto para você fazer uma nova tatuagem até ${formatDate(returnDeadline(row))}.\n\nMe manda aquela ideia que está guardada e vamos planejar sua próxima sessão juntos!`}
-function makeCouponMessage(row,coupon){return `Olá, ${row.nome}! Aqui é do Palivo Tattoo Studio!\n\nFoi muito bom cuidar da sua tattoo e acompanhar você por aqui!${returnInvitation({...row,cupom:coupon})}`}
+function makeCouponMessage(row,coupon){return `${whatsappGreeting(row.nome)}\n\nFoi muito bom cuidar da sua tattoo e acompanhar você por aqui!${returnInvitation({...row,cupom:coupon})}`}
 function initFollowups(){
  $("followupSearch").oninput=renderFollowups;
  const open=e=>{const coupon=e.target.closest("[data-coupon-open]");if(coupon){openCoupon(coupon.dataset.couponOpen);return}const b=e.target.closest("[data-followup-open]");if(b)openFollowup(b.dataset.followupOpen,Number(b.dataset.stage))};

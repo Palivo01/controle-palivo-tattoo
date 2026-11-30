@@ -116,7 +116,7 @@ function renderReceivables(){
 }
 function collectPix(id){
  if(!isAdmin())return;const d=Store.load(),p=d.parcelas_pix.find(p=>p.id===id);if(!p||p.recebido_em)return;const s=d.vendas.find(s=>s.id===p.venda_id),c=d.clientes.find(c=>c.id===s?.cliente_id);if(!s||!c)return;
- try{launchClientWhatsapp(c.id,`Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nPassando para lembrar da ${p.numero}ª parcela da sua tattoo, no valor de ${money(p.valor)}, com vencimento em ${formatDate(p.vencimento)}.\n\nQuando fizer o PIX, me envie o comprovante por aqui para eu dar baixa. Obrigado!`)}catch(err){toast(err.message,"error")}
+ try{launchClientWhatsapp(c.id,`${whatsappGreeting(c.nome)}\n\nPassando para lembrar da ${p.numero}ª parcela da sua tattoo, no valor de ${money(p.valor)}, com vencimento em ${formatDate(p.vencimento)}.\n\nQuando fizer o PIX, me envie o comprovante por aqui para eu dar baixa. Obrigado!`)}catch(err){toast(err.message,"error")}
 }
 function openPixReceipt(id){
  if(!isAdmin())return;const p=Store.load().parcelas_pix.find(p=>p.id===id);if(!p)return;pixReceiptSelection=id;$("pixReceiptSummary").textContent=`${p.numero}ª parcela · ${money(p.valor)}`;$("pixReceiptDate").value=p.recebido_em||isoToday();$("pixReceiptDate").max=isoToday();$("undoPixReceipt").hidden=!p.recebido_em;$("pixReceiptError").hidden=true;$("pixReceiptDialog").showModal();applyFinancePrivacy();

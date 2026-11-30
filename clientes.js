@@ -101,11 +101,24 @@ function launchClientWhatsapp(id,message){
   tab.opener=null;tab.location.href=url;
 }
 function appointmentMessage(a,c){
-  return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nPassando para lembrar da sua tattoo\n\nData: ${formatDate(a.data)}\nHorário: ${formatTime(a.hora)}\nCidade: ${a.cidade}\n\nLocalização do estúdio: ${appointmentLocation(a)}\n\nTudo certo com nosso horário! Nos encontramos já já para nossa sessão de tattoo!`;
+ const venue=appointmentVenue(a.cidade);
+ return `${whatsappGreeting(c.nome)}
+
+\u269C\uFE0F Passando para lembrar da sua tattoo
+
+\uD83D\uDDD3\uFE0F *Data:* ${formatDate(a.data)}
+\uD83D\uDD5C *Horário:* ${formatTime(a.hora)}
+\uD83D\uDCCD *Cidade:* ${a.cidade} | ${venue}
+
+_Tudo certo com nosso horário!_
+_Nos encontramos logo mais para nossa sessão de tattoo!_
+
+${venue} | ${a.cidade}
+${appointmentLocation(a)}`;
 }
 function depositReminderMessage(a,c,value=a.sinal_valor){
   const amount=Number(value),label=Number.isFinite(amount)&&amount>0?money(amount):"50% do valor da tatuagem";
-  return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nPassando para lembrar do pagamento do sinal de ${label}, necessário para reservar seu horário e evitar que ele seja disponibilizado para outra pessoa.\n\nAguardo seu retorno com o comprovante. Logo mais nos vemos na sessão!`;
+  return `${whatsappGreeting(c.nome)}\n\nPassando para lembrar do pagamento do sinal de ${label}, necessário para reservar seu horário e evitar que ele seja disponibilizado para outra pessoa.\n\nAguardo seu retorno com o comprovante. Logo mais nos vemos na sessão!`;
 }
 function openAppointmentMessage(id,kind="appointment"){
   const d=Store.load(),a=d.agendamentos.find(a=>a.id===id),c=d.clientes.find(c=>c.id===a?.cliente_id);if(!a||!c)return;
@@ -120,7 +133,7 @@ function openAppointmentMessage(id,kind="appointment"){
 }
 function birthdayMonthName(c){return new Intl.DateTimeFormat("pt-BR",{month:"long"}).format(new Date(2000,birthMonth(c)-1,15))}
 function makeBirthdayMessage(c){
-  return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nPreparamos um presente para o seu mês de aniversário!\n\nVocê tem 20% de desconto em uma tattoo durante todo o mês de ${birthdayMonthName(c)}.\n\nQue esse novo ciclo venha com saúde, alegrias e boas histórias!\n\nQuer aproveitar seu presente? Responda por aqui e combinamos os detalhes da sua próxima tattoo!`;
+  return `${whatsappGreeting(c.nome)}\n\nPreparamos um presente para o seu mês de aniversário!\n\nVocê tem 20% de desconto em uma tattoo durante todo o mês de ${birthdayMonthName(c)}.\n\nQue esse novo ciclo venha com saúde, alegrias e boas histórias!\n\nQuer aproveitar seu presente? Responda por aqui e combinamos os detalhes da sua próxima tattoo!`;
 }
 function openBirthday(id){
   const c=Store.load().clientes.find(c=>c.id===id);if(!c)return;

@@ -15,12 +15,37 @@ function openWhatsappMenu(id){
 function appointmentLocation(a){
  return Store.load().locais_estudio?.[a.cidade] || DEFAULT_STUDIO_LOCATIONS[a.cidade] || "Localização a confirmar com o estúdio.";
 }
+function whatsappGreeting(name){
+ const clean=String(name||"Cliente").replace(/[*_~`\r\n]/g,"").trim()||"Cliente";
+ return `Olá, *${clean}!* Aqui é do Palivo Tattoo Studio!`;
+}
+function appointmentVenue(city){return city==="Ourolândia"?"Clínica Mãe":"Palivo Tattoo Studio"}
 function appointmentConfirmation(a,c){
- const hasTotal=a.valor_total!==null&&a.valor_total!==undefined&&Number.isFinite(Number(a.valor_total)),total=Number(a.valor_total),deposit=a.sinal_pago?Number(a.sinal_valor)||0:0;
- const signal=a.sinal_pago?`Sinal pago: ${money(deposit)}`:"Sinal: pendente";
- const prices=hasTotal?`\nValor combinado: ${money(total)}\nRestante na sessão: ${money(Math.max(0,total-deposit))}`:"\nValor da tattoo e restante na sessão: a combinar";
- const location=appointmentLocation(a);
- return `Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!\n\nSua tattoo está agendada!\n\nData: ${formatDate(a.data)}\nHorário: ${formatTime(a.hora)}\nCidade: ${a.cidade}\n${signal}${prices}\n\nLocalização do estúdio: ${location}\n\nSe precisar ajustar algum detalhe, me avise por aqui. Estou te esperando!`;
+ const hasTotal=a.valor_total!==null&&a.valor_total!==undefined&&a.valor_total!==""&&Number.isFinite(Number(a.valor_total))&&Number(a.valor_total)>0;
+ const total=hasTotal?Number(a.valor_total):0,expected=hasTotal?Math.round(total*50)/100:null;
+ const paid=a.sinal_pago?Math.max(0,Number(a.sinal_valor)||0):0;
+ const signal=a.sinal_pago?`*Sinal:* pago (${money(paid)})`:`*Sinal:* pendente${expected===null?"":` (${money(expected)})`}`;
+ const balance=a.sinal_pago&&hasTotal?`\n*Restante na sessão:* ${money(Math.max(0,total-paid))}`:"";
+ return `${whatsappGreeting(c.nome)}
+
+\u269C\uFE0F_Sua tattoo está agendada!_\u269C\uFE0F
+
+\uD83D\uDDD3\uFE0F *Data:* ${formatDate(a.data)}
+\uD83D\uDD5C *Horário:* ${formatTime(a.hora)}
+\uD83D\uDCCD *Cidade:* ${a.cidade}
+\uD83D\uDCB5 *Valor combinado:* ${hasTotal?money(total):"a combinar"}
+
+${signal}${balance}
+
+Para confirmar o agendamento é cobrado um *sinal* correspondente a *50% do valor da tatuagem*, que será abatido do valor total no dia do procedimento.
+
+- O sinal não é devolvido. Caso aconteça algum imprevisto e precise remarcar, avise com antecedência mínima de *48 horas* do horário marcado. A remarcação fica sujeita à disponibilidade da agenda.
+
+- Sem a remarcação com *48 horas de antecedência*, o cliente perde o direito à remarcação e ao abatimento do sinal.
+
+- Horários _pré-agendados_ sem pagamento de sinal não garantem a reserva e podem ser disponibilizados para outro cliente.
+
+Se precisar ajustar algum detalhe, me avise por aqui. Estou te esperando!`;
 }
 function initCommunicationTools(){
  $("refreshData").innerHTML=actionIcon("refresh");
@@ -28,7 +53,7 @@ function initCommunicationTools(){
   const b=e.target.closest("[data-message-kind]");if(!b)return;const id=whatsappMenuAppointment,a=Store.load().agendamentos.find(a=>a.id===id);if(!a)return;
   $("whatsappMenuDialog").close();const kind=b.dataset.messageKind;
   if(kind==="chat"){
-   try{const c=Store.load().clientes.find(c=>c.id===a.cliente_id);launchClientWhatsapp(a.cliente_id,`Olá, ${c.nome}! Aqui é do Palivo Tattoo Studio!`)}catch(err){toast(err.message,"error")}
+   try{const c=Store.load().clientes.find(c=>c.id===a.cliente_id);launchClientWhatsapp(a.cliente_id,whatsappGreeting(c.nome))}catch(err){toast(err.message,"error")}
   }else openAppointmentMessage(id,kind);
  };
 }
