@@ -38,7 +38,7 @@ function initWorkspace(){
     try{await Store.setArtReady(input.dataset.artReady,pronta);renderAgenda();toast(pronta?"Arte marcada como pronta.":"Arte marcada como pendente.")}
     catch(err){input.checked=!pronta;toast(err.message,"error")}finally{input.disabled=false}
   };
-  $("clientList").onclick=e=>{const detail=e.target.closest("[data-client-details]");if(detail){showClientHistory(detail.dataset.clientDetails);return}const b=e.target.closest("button");if(!b)return;if(b.dataset.client)openClient(b.dataset.client);if(b.dataset.history)showClientHistory(b.dataset.history);if(b.dataset.book)openAppointment("",b.dataset.book);if(b.dataset.birthday)openBirthday(b.dataset.birthday)};
+  $("clientList").onclick=e=>{const edit=e.target.closest("[data-client-appointment]");if(edit){openClientAppointment(edit.dataset.clientAppointment);return}const detail=e.target.closest("[data-client-details]");if(detail){showClientHistory(detail.dataset.clientDetails);return}const b=e.target.closest("button");if(!b)return;if(b.dataset.client)openClient(b.dataset.client);if(b.dataset.history)showClientHistory(b.dataset.history);if(b.dataset.book)openAppointment("",b.dataset.book);if(b.dataset.birthday)openBirthday(b.dataset.birthday)};
   $("printAgenda").onclick=()=>window.print();
   $("appointmentClient").onchange=syncAppointmentClient;
 }
@@ -112,6 +112,7 @@ async function saveAppointment(e){
     if(!a.estilos.length)throw new Error("Selecione pelo menos um estilo.");if(!Store.cities.includes(a.cidade))throw new Error("Selecione a cidade do atendimento.");
     if(a.valor_total!==null&&(!Number.isFinite(a.valor_total)||a.valor_total<0||a.sinal_pago&&a.sinal_valor>a.valor_total))throw new Error("Confira o valor combinado e o sinal.");
     $("appointmentId").value=a.id;setBusy(form,true);
+    if(a.sinal_pago&&a.status==="Agendado")a.status="Confirmado";
     await Store.saveAppointment(a);
     $("appointmentDialog").close();renderWorkspace();toast(id?"Agendamento atualizado.":"Cliente agendado.");if(!id)openAppointmentMessage(a.id,"confirmation");
   }catch(err){$("appointmentError").textContent=err.message;$("appointmentError").hidden=false}finally{setBusy(form,false)}
@@ -161,7 +162,7 @@ function renderClients(){
   const rows=d.clientes.filter(c=>(city==="all"||clientCityKey(c)===city)&&(gender==="all"||(c.genero||"Não informado")===gender)&&normalizeClientText([c.nome,c.whatsapp,c.cidade].join(" ")).includes(q)&&(filter==="all"||birthMonth(c)===month))
     .sort((a,b)=>filter==="all"?a.nome.localeCompare(b.nome):String(a.data_nascimento).slice(8).localeCompare(String(b.data_nascimento).slice(8))||a.nome.localeCompare(b.nome));
   $("clientResultCount").textContent=`${rows.length} ${rows.length===1?"cliente":"clientes"}`;
-  $("clientList").innerHTML=rows.map(c=>`<article class="panel client-card client-card-compact"><button type="button" class="client-name-button" data-client-details="${esc(c.id)}" aria-label="Abrir cadastro de ${esc(c.nome)}"><h3>${esc(c.nome)}</h3></button><div class="client-meta">${genderBadge(c.genero)}${cityBadge(c.cidade)}</div>${whatsappContact(c)}</article>`).join("")||'<div class="panel empty">Nenhum cliente encontrado.</div>';
+  $("clientList").innerHTML=rows.map(c=>`<article class="panel client-card client-card-compact"><button type="button" class="client-name-button" data-client-details="${esc(c.id)}" aria-label="Abrir cadastro de ${esc(c.nome)}"><h3>${esc(c.nome)}</h3></button><div class="client-meta">${genderBadge(c.genero)}${cityBadge(c.cidade)}</div>${whatsappContact(c)}${clientNextAppointment(c.id,d)}</article>`).join("")||'<div class="panel empty">Nenhum cliente encontrado.</div>';
 }
 
 function openClient(id="",returnTo=""){
@@ -206,6 +207,14 @@ function clientHistoryEntries(sales,appointments,includeSales){
   for(const appointment of appointments)if(!used.has(appointment.id))entries.push({appointment});
   return entries.sort((a,b)=>((b.sale?.data_atendimento||b.appointment.data)+(b.appointment?.hora||"")).localeCompare((a.sale?.data_atendimento||a.appointment.data)+(a.appointment?.hora||"")));
 }
+function openClientAppointment(id){
+ if($("clientHistoryDialog").open)$("clientHistoryDialog").close();
+ openAppointment(id);
+}
+function clientNextAppointment(id,d){
+ const a=d.agendamentos.filter(a=>a.cliente_id===id&&["Agendado","Confirmado"].includes(a.status)&&a.data>=isoToday()).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora))[0];
+ return a?`<button type="button" class="client-next-appointment" data-client-appointment="${esc(a.id)}" aria-label="Editar agendamento de ${formatDate(a.data)} às ${esc(formatTime(a.hora))}">${formatDate(a.data)} · ${esc(formatTime(a.hora))} · ${esc(a.cidade)} ${actionIcon("edit")}</button>`:"";
+}
 function showClientHistory(id){
   const d=Store.load(),c=d.clientes.find(c=>c.id===id),stats=Store.clientStats(d,id);$("clientHistoryTitle").textContent=`${c?.nome||"Cliente"}`;
   $("clientDetails").innerHTML=c?`<div class="client-meta">${genderBadge(c.genero)}${cityBadge(c.cidade)}</div>${whatsappContact(c)}<p class="muted">Origem: ${esc(c.origem||"Não informada")}</p>${c.data_nascimento?`<p>Aniversário: ${formatBirthday(c.data_nascimento)}</p>`:""}<div class="client-actions"><button class="btn ghost" data-client="${esc(id)}">Editar cadastro</button><button class="btn primary" data-book="${esc(id)}">Agendar</button>${canSendBirthday(c)?`<button class="btn ghost" data-birthday="${esc(id)}">Aniversário</button>`:""}</div>`:"";
@@ -213,7 +222,7 @@ function showClientHistory(id){
   const rows=d.agendamentos.filter(a=>a.cliente_id===id).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));
   const sales=d.vendas.filter(s=>s.cliente_id===id).sort((a,b)=>b.data_atendimento.localeCompare(a.data_atendimento));
   const history=clientHistoryEntries(sales,rows,isAdmin());
-  $("clientHistory").innerHTML='<h4>Histórico</h4>'+(history.map(({sale:s,appointment:a})=>s?`<div class="history-item"><strong>${formatDate(s.data_atendimento)}${a?` · ${esc(formatTime(a.hora))}`:""}</strong><span>Sessão realizada · ${esc(s.cidade)} · ${duration(s.duracao_minutos)}</span><div class="tags">${styleTags(s.estilos)}</div><small class="muted">${money(s.valor)} · ${esc(salePaymentDescription(s))}</small></div>`:`<div class="history-item"><strong>${formatDate(a.data)} · ${esc(formatTime(a.hora))}</strong><span>${esc(a.status)} · ${esc(a.cidade)}</span><div class="tags">${styleTags(a.estilos)}</div></div>`).join("")||'<p class="empty">Nenhum atendimento registrado.</p>');
+  $("clientHistory").innerHTML='<h4>Histórico</h4>'+(history.map(({sale:s,appointment:a})=>s?`<div class="history-item"><strong>${formatDate(s.data_atendimento)}${a?` · ${esc(formatTime(a.hora))}`:""}</strong><span>Sessão realizada · ${esc(s.cidade)} · ${duration(s.duracao_minutos)}</span><div class="tags">${styleTags(s.estilos)}</div><small class="muted">${money(s.valor)} · ${esc(salePaymentDescription(s))}</small>${a?`<button type="button" class="text-btn" data-client-appointment="${esc(a.id)}">Editar agendamento</button>`:""}</div>`:`<button type="button" class="history-item history-appointment" data-client-appointment="${esc(a.id)}" aria-label="Editar agendamento de ${formatDate(a.data)} às ${esc(formatTime(a.hora))}"><strong>${formatDate(a.data)} · ${esc(formatTime(a.hora))}</strong><span>${esc(a.status)} · ${esc(a.cidade)}</span><div class="tags">${styleTags(a.estilos)}</div></button>`).join("")||'<p class="empty">Nenhum atendimento registrado.</p>');
   $("clientHistoryDialog").showModal();applyFinancePrivacy();
 }
 

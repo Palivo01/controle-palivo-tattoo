@@ -62,6 +62,7 @@ const Store=(()=>{
     const old=data.clientes.find(x=>x.id===c.id);data.clientes=data.clientes.filter(x=>x.id!==c.id);data.clientes.push({...old,...c,legado_pendente:false});await reloadWorkspace();
   }
   async function saveAppointment(a){
+    if(a.sinal_pago&&a.status==="Agendado")a={...a,status:"Confirmado"};
     await rpc("controle_salvar_agendamento_v130",{p_id:a.id,p_dados:a});
     const old=data.agendamentos.find(x=>x.id===a.id);data.agendamentos=data.agendamentos.filter(x=>x.id!==a.id);
     data.agendamentos.push({...a,criado_por:old?.criado_por||profile.nome,atualizado_por:profile.nome});await reloadWorkspace();
@@ -78,7 +79,7 @@ const Store=(()=>{
   function clientStats(d,id){const c=d.clientes.find(c=>c.id===id);return {count:Number(c?.atendimentos)||0,first:c?.primeiro_atendimento,last:c?.ultimo_atendimento}}
   return {styles,statuses,cities,genders,uid,date,load:()=>clone(data),profile:()=>profile,refresh,saveClient,saveAppointment,setArtReady,deleteAppointment,setInvoice,clientStats,
     saveBirthday:async(id,year,details)=>{await rpc("controle_salvar_aniversario",{p_cliente:id,p_ano:year,p_dados:details});const c=data.clientes.find(c=>c.id===id);if(c)c.aniversario_registros={...c.aniversario_registros,[year]:{...c.aniversario_registros?.[year],...details}};await reloadWorkspace()},
-    saveSale:(id,payload,materials)=>rpc("controle_salvar_venda_v130",{p_id:id,p_dados:payload,p_materiais:materials,p_parcelas:payload.parcelas_pix||[]}),
+    saveSale:(id,payload,materials)=>rpc("controle_salvar_venda_v131",{p_id:id,p_dados:payload,p_materiais:materials,p_parcelas:payload.parcelas_pix||[]}),
     deleteClient:async id=>{await rpc("controle_excluir_cliente",{p_id:id});data.clientes=data.clientes.filter(c=>c.id!==id);await reloadWorkspace()},
     saveFollowup:(client,date,stage,done)=>rpc("controle_registrar_pos_venda",{p_cliente:client,p_data:date,p_etapa:stage,p_realizado:done}),
     issueCoupon:(client,date)=>rpc("controle_emitir_cupom_pos_venda",{p_cliente:client,p_data:date}),

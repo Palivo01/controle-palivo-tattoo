@@ -44,6 +44,7 @@ function clientFinancialSummary(d,id){
   return `<div class="client-finance"><div><small>Total gasto</small><strong>${money(total)}</strong></div><div><small>Média por atendimento</small><strong>${money(count?total/count:0)}</strong></div></div>`;
 }
 function initClientTools(){
+  $("clientHistory").onclick=e=>{const b=e.target.closest("[data-client-appointment]");if(b)openClientAppointment(b.dataset.clientAppointment)};
   $("clientPhone").onblur=()=>{$("clientPhone").value=formatWhatsapp($("clientPhone").value)};
   for(const prefix of ["sale","appointment"]){
     refreshPickerCities(prefix);
@@ -91,7 +92,11 @@ function whatsappDigits(value){
 }
 function clientWhatsappUrl(client,message){
   if(!String(message||"").trim())throw new Error("Escreva a mensagem antes de abrir o WhatsApp.");
-  return `https://wa.me/${whatsappDigits(client?.whatsapp)}?text=${encodeURIComponent(message.trim())}`;
+  const text=String(message).trim();
+  if(text.includes(String.fromCharCode(65533)))throw new Error("Esta mensagem contém caracteres quebrados. Feche e reabra a mensagem para gerar o texto novamente.");
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const base=mobile?"https://api.whatsapp.com/send/":"https://web.whatsapp.com/send/";
+  return `${base}?phone=${whatsappDigits(client?.whatsapp)}&text=${encodeURIComponent(text)}`;
 }
 function launchClientWhatsapp(id,message){
   const c=Store.load().clientes.find(c=>c.id===id);if(!c)throw new Error("Cliente não encontrado.");
@@ -104,11 +109,11 @@ function appointmentMessage(a,c){
  const venue=appointmentVenue(a.cidade);
  return `${whatsappGreeting(c.nome)}
 
-Passando para lembrar da sua tattoo
+\u269C\uFE0F Passando para lembrar da sua tattoo
 
-*Data:* ${formatDate(a.data)}
-*Horário:* ${formatTime(a.hora)}
-*Cidade:* ${a.cidade} | ${venue}
+\uD83D\uDDD3\uFE0F *Data:* ${formatDate(a.data)}
+\uD83D\uDD5C *Horário:* ${formatTime(a.hora)}
+\uD83D\uDCCD *Cidade:* ${a.cidade} | ${venue}
 
 _Tudo certo com nosso horário!_
 _Nos encontramos logo mais para nossa sessão de tattoo!_

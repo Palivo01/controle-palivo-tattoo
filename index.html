@@ -10,17 +10,17 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icone-palivo-512.png?v=palivo1">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icone-palivo-180.png?v=palivo1">
   <title>Palivo Tattoo | Controle</title>
-  <link rel="stylesheet" href="style.css?v=13.0.6">
-  <script defer src="store.js?v=13.0.6"></script>
-  <script defer src="app.js?v=13.0.6"></script>
-  <script defer src="icons.js?v=13.0.6"></script>
-  <script defer src="agenda.js?v=13.0.6"></script>
-  <script defer src="clientes.js?v=13.0.6"></script>
-  <script defer src="estoque.js?v=13.0.6"></script>
-  <script defer src="pos-venda.js?v=13.0.6"></script>
-  <script defer src="fluxo-venda.js?v=13.0.6"></script>
-  <script defer src="financeiro.js?v=13.0.6"></script>
-  <script defer src="comunicacao.js?v=13.0.6"></script>
+  <link rel="stylesheet" href="style.css?v=13.1.0">
+  <script defer src="store.js?v=13.1.0"></script>
+  <script defer src="app.js?v=13.1.0"></script>
+  <script defer src="icons.js?v=13.1.0"></script>
+  <script defer src="agenda.js?v=13.1.0"></script>
+  <script defer src="clientes.js?v=13.1.0"></script>
+  <script defer src="estoque.js?v=13.1.0"></script>
+  <script defer src="pos-venda.js?v=13.1.0"></script>
+  <script defer src="fluxo-venda.js?v=13.1.0"></script>
+  <script defer src="financeiro.js?v=13.1.0"></script>
+  <script defer src="comunicacao.js?v=13.1.0"></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status"></div>
@@ -82,7 +82,7 @@
     </header>
 
     <main class="content">
-      <div class="account-bar"><span id="profileLabel"></span><small class="muted">V13.0.6</small><div class="account-tools"><button id="financePrivacy" type="button" class="icon-btn" aria-label="Ocultar valores" title="Ocultar valores"></button><button id="receivablesButton" class="icon-btn admin-only" type="button" aria-label="Parcelas PIX" title="Parcelas PIX"></button><button id="refreshData" class="icon-btn" type="button" aria-label="Atualizar dados" title="Atualizar dados"></button></div><span id="syncStatus" role="status"></span></div>
+      <div class="account-bar"><span id="profileLabel"></span><small class="muted">V13.1.0</small><div class="account-tools"><button id="financePrivacy" type="button" class="icon-btn" aria-label="Ocultar valores" title="Ocultar valores"></button><button id="receivablesButton" class="icon-btn admin-only" type="button" aria-label="Recebimentos" title="Recebimentos"></button><button id="refreshData" class="icon-btn" type="button" aria-label="Atualizar dados" title="Atualizar dados"></button></div><span id="syncStatus" role="status"></span></div>
       <section id="page-dashboard" class="admin-only page active">
         <div class="page-head">
           <div><p class="eyebrow">PAINEL</p><h2>Visão geral</h2><p class="muted" id="todayLabel"></p></div>
@@ -107,7 +107,7 @@
           <article class="metric"><small>Tempo tatuando</small><strong id="metricHours">0h</strong><span>no período</span></article>
         </div>
 
-        <details class="panel net-revenue-panel"><summary>Recebido líquido</summary><div class="net-revenue-metrics"><div><small>Recebido no período</small><strong id="netReceived"></strong></div><div><small>Taxas descontadas</small><strong id="netFees"></strong></div><div><small>PIX a receber (total)</small><strong id="netOutstanding"></strong></div></div><small id="legacyCreditNote" class="muted"></small></details>
+        <details class="panel net-revenue-panel"><summary>Recebido líquido</summary><div class="net-revenue-metrics"><div><small>Recebido no período</small><strong id="netReceived"></strong></div><div><small>Taxas descontadas</small><strong id="netFees"></strong></div><div><small>A receber (total)</small><strong id="netOutstanding"></strong></div></div><small id="legacyCreditNote" class="muted"></small></details>
         <div class="dashboard-grid">
           <article class="panel chart-panel"><div class="panel-head"><div><small>FATURAMENTO</small><h3>Vendas por mês</h3></div></div><div id="monthlyChart" class="chart"></div></article>
           <article class="panel distribution-panel"><div class="panel-head"><div><small>DISTRIBUIÇÃO</small><h3>Por cidade</h3></div></div><div id="cityChart" class="bar-list"></div><div class="distribution-divider"></div><div class="panel-head gender-head"><div><small>PORCENTAGEM GERAL</small><h3>Por gênero</h3></div></div><div id="genderChart" class="bar-list gender-chart"></div></article>
@@ -131,12 +131,12 @@
             <label>Gênero do cadastro<select id="saleGender" required disabled><option value="">Selecione</option><option>Homem</option><option>Mulher</option><option>Não informado</option></select></label>
             <label>Cidade do atendimento *<input id="saleCity" type="text" list="citiesList" placeholder="Ex.: Umburanas" required><datalist id="citiesList"><option value="Umburanas"><option value="Jacobina"><option value="Ourolândia"></datalist></label>
             <label>Valor (R$)<input id="saleValue" type="number" min="0" step="0.01" placeholder="350,00" required></label>
-            <label>Forma de pagamento<select id="salePayment" required><option value="">Selecione</option><option>PIX</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Permuta</option><option>Cortesia</option><option>Retoque</option><option>Misto</option><option>PIX parcelado</option></select></label>
+            <label>Forma de pagamento<select id="salePayment" required><option value="">Selecione</option><option>PIX</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Permuta</option><option>Cortesia</option><option>Retoque</option><option>Misto</option><option>PIX parcelado</option><option>Pagar depois</option></select></label>
             <fieldset class="mixed-payment span-2" id="mixedPaymentFields" hidden disabled><legend>Dividir pagamento</legend><div class="form-grid"><label>Forma 1<select id="paymentMethod1" required><option>PIX</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></label><label>Valor 1 (R$)<input id="paymentValue1" type="number" min="0.01" max="9999999999.99" step="0.01" inputmode="decimal" required></label><label>Forma 2<select id="paymentMethod2" required><option>PIX</option><option selected>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></label><label>Valor 2 (R$)<input id="paymentValue2" type="number" min="0.01" max="9999999999.99" step="0.01" inputmode="decimal" required></label><p id="mixedPaymentSummary" class="mixed-payment-summary span-2" aria-live="polite"></p></div></fieldset>
             <fieldset class="duration-field"><legend>Duração da tatuagem</legend><div class="duration-inputs"><label><span>Horas</span><input id="saleDurationHours" type="number" inputmode="numeric" min="0" max="24" value="0" required></label><b aria-hidden="true">:</b><label><span>Minutos</span><input id="saleDurationMinutes" type="number" inputmode="numeric" min="0" max="59" value="30" required></label></div></fieldset>
           </div>
           <details id="creditDetails" class="panel payment-details" hidden><summary>Detalhes do cartão</summary><div class="form-grid"><label>Parcelas no cartão<select id="creditInstallments"><option value="">Selecione</option><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10">10x</option><option value="11">11x</option><option value="12">12x</option></select></label><label>Data de recebimento<input id="creditReceiptDate" type="date"></label></div><p id="creditNetPreview" class="private-value"></p></details>
-          <fieldset id="pixInstallmentFields" class="mixed-payment" hidden disabled><legend>PIX parcelado</legend><div class="form-grid"><label>Parcelas<input id="pixInstallmentCount" type="number" min="1" max="24" value="2"></label><label>Primeiro vencimento<input id="pixFirstDue" type="date"></label></div><div id="pixScheduleRows"></div></fieldset>
+          <fieldset id="payLaterFields" class="mixed-payment" hidden disabled><label>Data do pagamento<input id="payLaterDue" type="date" required></label></fieldset><fieldset id="pixInstallmentFields" class="mixed-payment" hidden disabled><legend>PIX parcelado</legend><div class="form-grid"><label>Parcelas<input id="pixInstallmentCount" type="number" min="1" max="24" value="2"></label><label>Primeiro vencimento<input id="pixFirstDue" type="date"></label></div><div id="pixScheduleRows"></div></fieldset>
           <fieldset class="styles-field"><legend>Estilos da tatuagem</legend><div id="saleStyles" class="style-options"></div></fieldset>
           <div class="form-section-head"><div><small>MATERIAL UTILIZADO</small><h3>Cartuchos</h3></div><button id="addCartridgeRow" class="btn small ghost" type="button">＋ Adicionar</button></div>
           <div id="cartridgeRows" class="cartridge-rows"></div>
@@ -246,7 +246,7 @@
 
 <dialog id="whatsappMenuDialog" class="compact-dialog" aria-labelledby="whatsappMenuTitle"><div class="dialog-content"><div class="panel-head"><h3 id="whatsappMenuTitle">WhatsApp</h3><button type="button" class="icon-btn" data-close="whatsappMenuDialog" aria-label="Fechar">×</button></div><div id="whatsappMenuOptions" class="action-menu"></div></div></dialog>
 
-<dialog id="receivablesDialog" class="wide-dialog" aria-labelledby="receivablesTitle"><div class="dialog-content"><div class="panel-head"><h3 id="receivablesTitle">Parcelas PIX</h3><button type="button" class="icon-btn" data-close="receivablesDialog" aria-label="Fechar">×</button></div><div class="form-grid"><label>Mês<input id="receivableMonth" type="month"></label><label>Mostrar<select id="receivableStatus"><option value="due">Vencidas e deste mês</option><option value="open">Todas em aberto</option><option value="paid">Pagas no mês</option><option value="month">Vencimentos do mês</option></select></label></div><div id="receivableList"></div></div></dialog>
+<dialog id="receivablesDialog" class="wide-dialog" aria-labelledby="receivablesTitle"><div class="dialog-content"><div class="panel-head"><h3 id="receivablesTitle">Recebimentos</h3><button type="button" class="icon-btn" data-close="receivablesDialog" aria-label="Fechar">×</button></div><div class="form-grid"><label>Mês<input id="receivableMonth" type="month"></label><label>Mostrar<select id="receivableStatus"><option value="due">Vencidas e deste mês</option><option value="open">Todas em aberto</option><option value="paid">Pagas no mês</option><option value="month">Vencimentos do mês</option></select></label></div><label>Tipo<select id="receivableType"><option value="all">Todos</option><option value="PIX parcelado">PIX parcelado</option><option value="Pagar depois">Pagar depois</option></select></label><div id="receivableList"></div></div></dialog>
 <dialog id="pixReceiptDialog" class="compact-dialog" aria-labelledby="pixReceiptTitle"><form id="pixReceiptForm" class="dialog-content form-stack"><div class="panel-head"><h3 id="pixReceiptTitle">Recebimento</h3><button type="button" class="icon-btn" data-close="pixReceiptDialog" aria-label="Fechar">×</button></div><p id="pixReceiptSummary" class="private-value"></p><label>Recebido em<input id="pixReceiptDate" type="date" required></label><p id="pixReceiptError" class="form-error" role="alert" hidden></p><div class="form-actions"><button id="undoPixReceipt" type="button" class="btn ghost">Marcar pendente</button><button type="submit" class="btn primary">Marcar pago</button></div></form></dialog>
 <dialog id="exportSalesDialog" class="compact-dialog" aria-labelledby="exportSalesTitle"><form id="exportSalesForm" class="dialog-content form-stack"><div class="panel-head"><h3 id="exportSalesTitle">Relatório mensal</h3><button type="button" class="icon-btn" data-close="exportSalesDialog" aria-label="Fechar">×</button></div><label>Mês<input id="exportSalesMonth" type="month" required></label><label>Formato<select id="exportSalesFormat"><option value="csv">CSV / Excel</option><option value="print">PDF / impressão</option></select></label><button type="submit" class="btn primary">Exportar</button></form></dialog>
 </body>

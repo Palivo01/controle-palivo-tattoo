@@ -48,6 +48,6 @@ async function toggleAppointmentDeposit(input){
  input.disabled=true;
  // Remove the reminder immediately; a failed save restores the previous card.
  const reminder=input.closest(".appointment-card")?.querySelector("[data-deposit-reminder]");if(reminder)reminder.hidden=paid;
- try{await Store.saveAppointment({...a,sinal_pago:paid});renderWorkspace();toast(paid?"Sinal marcado como pago.":"Sinal marcado como pendente.")}
+ try{await Store.saveAppointment({...a,sinal_pago:paid,status:paid&&a.status==="Agendado"?"Confirmado":a.status});renderWorkspace();toast(paid?"Sinal marcado como pago.":"Sinal marcado como pendente.")}
  catch(err){renderWorkspace();toast(err.message,"error")}finally{input.disabled=false}
 }

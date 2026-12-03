@@ -16,15 +16,19 @@ function splitPix(total,count,first){
  const value=cents(total),n=Number(count);if(!Number.isInteger(n)||n<1||n>24||value<n)throw new Error("Divida em até 24 parcelas, com pelo menos R$ 0,01 em cada.");
  const base=Math.floor(value/n);return Array.from({length:n},(_,i)=>({numero:i+1,valor:(base+(i===n-1?value-base*n:0))/100,vencimento:monthlyDue(first,i)}));
 }
+function isDeferredPayment(s){return ["PIX parcelado","Pagar depois"].includes(s.forma_pagamento)}
+function receivableLabel(p,s){return s?.forma_pagamento==="Pagar depois"?"Pagar depois":`${p.numero}ª parcela PIX`}
 function formPayment(){return {forma_pagamento:$("salePayment").value,valor:Number($("saleValue").value)||0,pagamentos:$("salePayment").value==="Misto"?[1,2].map(i=>({forma:$("paymentMethod"+i).value,valor:Number($("paymentValue"+i).value)||0})):[]}}
 function resetFinanceForm(){
- pixScheduleDraft=[];if(!$("creditInstallments"))return;$("creditInstallments").value="1";$("creditReceiptDate").value=isoToday();$("pixInstallmentCount").value=2;$("pixFirstDue").value=isoToday();$("pixScheduleRows").innerHTML="";
+ pixScheduleDraft=[];if(!$("creditInstallments"))return;$("payLaterDue").value=isoToday();$("creditInstallments").value="1";$("creditReceiptDate").value=isoToday();$("pixInstallmentCount").value=2;$("pixFirstDue").value=isoToday();$("pixScheduleRows").innerHTML="";
 }
 function renderPixSchedule(){
  $("pixScheduleRows").innerHTML=pixScheduleDraft.map(p=>`<div class="pix-schedule-row"><span>${p.numero}ª parcela</span><strong class="private-value">${money(p.valor)}</strong><label>Vencimento<input type="date" data-pix-number="${p.numero}" value="${esc(p.vencimento)}" required ${p.recebido_em?"disabled":""}></label>${p.recebido_em?'<small>Pago</small>':""}</div>`).join("");
 }
 function syncFinancePayment(regenerate=false){
- if(!$("creditDetails"))return;const payment=formPayment(),hasCredit=creditAmount(payment)>0,isPix=payment.forma_pagamento==="PIX parcelado";
+ if(!$("creditDetails"))return;const payment=formPayment(),hasCredit=creditAmount(payment)>0,isPix=payment.forma_pagamento==="PIX parcelado",isLater=payment.forma_pagamento==="Pagar depois";
+ $("payLaterFields").hidden=!isLater;$("payLaterFields").disabled=!isLater;
+ $("payLaterDue").disabled=isLater&&pixScheduleDraft.some(p=>p.recebido_em);
  if(hasCredit&&!$("creditReceiptDate").value)$("creditReceiptDate").value=$("saleDate").value||isoToday();
  $("creditDetails").hidden=!hasCredit;$("creditInstallments").required=hasCredit;$("creditReceiptDate").required=hasCredit;
  $("pixInstallmentFields").hidden=!isPix;$("pixInstallmentFields").disabled=!isPix;
@@ -38,14 +42,18 @@ function syncFinancePayment(regenerate=false){
 function restoreSaleFinance(s){
  $("creditInstallments").value=s.credito_parcelas||"";$("creditReceiptDate").value=s.recebimento_data||s.data_atendimento;
  pixScheduleDraft=(Store.load().parcelas_pix||[]).filter(p=>p.venda_id===s.id).sort((a,b)=>a.numero-b.numero).map(p=>({...p,vencimento:p.vencimento}));
- if(pixScheduleDraft.length){$("pixInstallmentCount").value=pixScheduleDraft.length;$("pixFirstDue").value=pixScheduleDraft[0].vencimento}renderPixSchedule();syncFinancePayment();
+ if(pixScheduleDraft.length){$("payLaterDue").value=pixScheduleDraft[0].vencimento;$("pixInstallmentCount").value=pixScheduleDraft.length;$("pixFirstDue").value=pixScheduleDraft[0].vencimento}renderPixSchedule();syncFinancePayment();
 }
 function readSaleFinance(payload){
  const hasCredit=creditAmount(payload)>0,installments=Number($("creditInstallments").value),isPix=payload.forma_pagamento==="PIX parcelado";
  if(hasCredit)creditCalculation(creditAmount(payload),installments);
  if(hasCredit&&!$("creditReceiptDate").value)throw new Error("Informe a data em que recebeu ou receberá o cartão.");
  let plan=[];
- if(isPix){
+ if(payload.forma_pagamento==="Pagar depois"){
+  const due=$("payLaterDue").value;if(!due)throw new Error("Informe a data do pagamento.");
+  if(!(Number(payload.valor)>0))throw new Error("Informe o valor a receber.");
+  plan=[{numero:1,valor:Number(payload.valor),vencimento:due}];
+ }else if(isPix){
   if(!pixScheduleDraft.length)throw new Error("Confira o valor e as parcelas do PIX.");
   plan=pixScheduleDraft.map(p=>({numero:p.numero,valor:p.valor,vencimento:$("pixScheduleRows").querySelector(`[data-pix-number="${p.numero}"]`)?.value||p.vencimento}));
   if(plan.some(p=>!p.vencimento)||plan.reduce((n,p)=>n+cents(p.valor),0)!==cents(payload.valor))throw new Error("Confira os vencimentos e a soma das parcelas PIX.");
@@ -56,8 +64,8 @@ function receiptEvents(data){
  const events=[];
  for(const sale of data.vendas||[]){
   if(NON_REVENUE_PAYMENTS.has(sale.forma_pagamento))continue;
-  if(sale.forma_pagamento==="PIX parcelado"){
-   for(const p of data.parcelas_pix||[])if(p.venda_id===sale.id&&p.recebido_em)events.push({venda_id:sale.id,cliente:sale.cliente,cidade:sale.cidade,data:p.recebido_em,forma:`PIX ${p.numero}ª parcela`,bruto:Number(p.valor),taxa:0,liquido:Number(p.valor)});
+  if(isDeferredPayment(sale)){
+   for(const p of data.parcelas_pix||[])if(p.venda_id===sale.id&&p.recebido_em)events.push({venda_id:sale.id,cliente:sale.cliente,cidade:sale.cidade,data:p.recebido_em,forma:sale.forma_pagamento==="Pagar depois"?"Pagar depois":`PIX ${p.numero}ª parcela`,bruto:Number(p.valor),taxa:0,liquido:Number(p.valor)});
    continue;
   }
   for(const part of paymentParts(sale)){
@@ -83,7 +91,7 @@ function renderFinanceExtras(){
  const unknown=sales.filter(s=>creditAmount(s)>0&&s.credito_parcelas==null&&s.data_atendimento>=period.start&&s.data_atendimento<=period.end).length;
  $("legacyCreditNote").textContent=unknown?`${unknown} venda(s) de cartão sem parcelas informadas. Edite para calcular o líquido.`:"";
  const due=(data.parcelas_pix||[]).filter(p=>!p.recebido_em&&p.vencimento<=isoToday());
- $("receivablesButton").hidden=false;$("receivablesButton").innerHTML=actionIcon("wallet")+(due.length?`<b class="tool-badge">${due.length}</b>`:"");$("receivablesButton").setAttribute("aria-label",`Parcelas PIX${due.length?`: ${due.length} para cobrar`:""}`);
+ $("receivablesButton").hidden=false;$("receivablesButton").innerHTML=actionIcon("wallet")+(due.length?`<b class="tool-badge">${due.length}</b>`:"");$("receivablesButton").setAttribute("aria-label",`Recebimentos${due.length?`: ${due.length} para cobrar`:""}`);
  applyFinancePrivacy();
 }
 function applyFinancePrivacy(){
@@ -101,7 +109,7 @@ function initFinanceTools(){
  $("pixScheduleRows").onchange=e=>{if(e.target.matches('[data-pix-number]')){const p=pixScheduleDraft.find(p=>p.numero===Number(e.target.dataset.pixNumber));if(p)p.vencimento=e.target.value}};
  $("saleDate").addEventListener("change",()=>{if(!$("saleId").value){$("creditReceiptDate").value=$("saleDate").value;$("pixFirstDue").value=$("saleDate").value;syncFinancePayment(true)}});
  $("receivablesButton").onclick=()=>{if(!isAdmin())return;$("receivableMonth").value=isoToday().slice(0,7);renderReceivables();$("receivablesDialog").showModal()};
- $("receivableMonth").onchange=$("receivableStatus").onchange=renderReceivables;
+ $("receivableMonth").onchange=$("receivableStatus").onchange=$("receivableType").onchange=renderReceivables;
  $("receivableList").onclick=e=>{const receipt=e.target.closest('[data-pix-receipt]'),collect=e.target.closest('[data-pix-collect]');if(receipt)openPixReceipt(receipt.dataset.pixReceipt);if(collect)collectPix(collect.dataset.pixCollect)};
  $("pixReceiptForm").onsubmit=e=>{e.preventDefault();savePixReceipt($("pixReceiptDate").value)};$("undoPixReceipt").onclick=()=>savePixReceipt(null);
  $("exportSalesButton").innerHTML=actionIcon("download")+' Exportar';$("exportSalesButton").onclick=()=>{if(!isAdmin())return;$("exportSalesMonth").value=isoToday().slice(0,7);$("exportSalesDialog").showModal()};
@@ -110,20 +118,20 @@ function initFinanceTools(){
 }
 function renderReceivables(){
  if(!isAdmin())return;const data=Store.load(),month=$("receivableMonth").value,mode=$("receivableStatus").value;
- const rows=(data.parcelas_pix||[]).filter(p=>mode==="paid"?p.recebido_em?.startsWith(month):mode==="open"?!p.recebido_em:mode==="month"?p.vencimento.startsWith(month):!p.recebido_em&&(p.vencimento.startsWith(month)||p.vencimento<month+'-01')).sort((a,b)=>a.vencimento.localeCompare(b.vencimento)||a.numero-b.numero);
- $("receivableList").innerHTML=rows.map(p=>{const s=data.vendas.find(s=>s.id===p.venda_id),overdue=!p.recebido_em&&p.vencimento<isoToday();return `<article class="receivable-row ${overdue?"overdue":""}"><div><strong>${esc(s?.cliente||"Cliente")}</strong><small>${p.numero}ª parcela · ${formatDate(p.vencimento)}${p.recebido_em?` · Pago em ${formatDate(p.recebido_em)}`:overdue?" · Vencida":""}</small><b class="private-value">${money(p.valor)}</b></div><div class="receipt-actions">${!p.recebido_em?`<button class="whatsapp-action-icon" type="button" data-pix-collect="${esc(p.id)}" aria-label="Cobrar parcela pelo WhatsApp" title="Cobrar">${whatsappIcon()}</button>`:""}<button class="btn ${p.recebido_em?"ghost":"primary"}" type="button" data-pix-receipt="${esc(p.id)}">${p.recebido_em?"Pago":"Receber"}</button></div></article>`}).join("")||'<p class="empty">Nenhuma parcela neste filtro.</p>';
+ const rows=(data.parcelas_pix||[]).filter(p=>$("receivableType").value==="all"||data.vendas.find(s=>s.id===p.venda_id)?.forma_pagamento===$("receivableType").value).filter(p=>mode==="paid"?p.recebido_em?.startsWith(month):mode==="open"?!p.recebido_em:mode==="month"?p.vencimento.startsWith(month):!p.recebido_em&&(p.vencimento.startsWith(month)||p.vencimento<month+'-01')).sort((a,b)=>a.vencimento.localeCompare(b.vencimento)||a.numero-b.numero);
+ $("receivableList").innerHTML=rows.map(p=>{const s=data.vendas.find(s=>s.id===p.venda_id),overdue=!p.recebido_em&&p.vencimento<isoToday();return `<article class="receivable-row ${overdue?"overdue":""}"><div><strong>${esc(s?.cliente||"Cliente")}</strong><small>${esc(receivableLabel(p,s))} · ${formatDate(p.vencimento)}${p.recebido_em?` · Pago em ${formatDate(p.recebido_em)}`:overdue?" · Vencida":""}</small><b class="private-value">${money(p.valor)}</b></div><div class="receipt-actions">${!p.recebido_em?`<button class="whatsapp-action-icon" type="button" data-pix-collect="${esc(p.id)}" aria-label="Cobrar pelo WhatsApp" title="Cobrar">${whatsappIcon()}</button>`:""}<button class="btn ${p.recebido_em?"ghost":"primary"}" type="button" data-pix-receipt="${esc(p.id)}">${p.recebido_em?"Pago":"Receber"}</button></div></article>`}).join("")||'<p class="empty">Nenhum recebimento neste filtro.</p>';
  applyFinancePrivacy();
 }
 function collectPix(id){
  if(!isAdmin())return;const d=Store.load(),p=d.parcelas_pix.find(p=>p.id===id);if(!p||p.recebido_em)return;const s=d.vendas.find(s=>s.id===p.venda_id),c=d.clientes.find(c=>c.id===s?.cliente_id);if(!s||!c)return;
- try{launchClientWhatsapp(c.id,`${whatsappGreeting(c.nome)}\n\nPassando para lembrar da ${p.numero}ª parcela da sua tattoo, no valor de ${money(p.valor)}, com vencimento em ${formatDate(p.vencimento)}.\n\nQuando fizer o PIX, me envie o comprovante por aqui para eu dar baixa. Obrigado!`)}catch(err){toast(err.message,"error")}
+ try{launchClientWhatsapp(c.id,`${whatsappGreeting(c.nome)}\n\nPassando para lembrar ${s.forma_pagamento==="Pagar depois"?"do pagamento combinado":"da "+p.numero+"ª parcela da sua tattoo"}, no valor de *${money(p.valor)}*, com vencimento em *${formatDate(p.vencimento)}*.\n\n*PIX (CNPJ):* ${STUDIO_PIX}\nQuando pagar, me envie o comprovante por aqui. Obrigado!`)}catch(err){toast(err.message,"error")}
 }
 function openPixReceipt(id){
- if(!isAdmin())return;const p=Store.load().parcelas_pix.find(p=>p.id===id);if(!p)return;pixReceiptSelection=id;$("pixReceiptSummary").textContent=`${p.numero}ª parcela · ${money(p.valor)}`;$("pixReceiptDate").value=p.recebido_em||isoToday();$("pixReceiptDate").max=isoToday();$("undoPixReceipt").hidden=!p.recebido_em;$("pixReceiptError").hidden=true;$("pixReceiptDialog").showModal();applyFinancePrivacy();
+ if(!isAdmin())return;const p=Store.load().parcelas_pix.find(p=>p.id===id);if(!p)return;pixReceiptSelection=id;$("pixReceiptSummary").textContent=`${receivableLabel(p,Store.load().vendas.find(s=>s.id===p.venda_id))} · ${money(p.valor)}`;$("pixReceiptDate").value=p.recebido_em||isoToday();$("pixReceiptDate").max=isoToday();$("undoPixReceipt").hidden=!p.recebido_em;$("pixReceiptError").hidden=true;$("pixReceiptDialog").showModal();applyFinancePrivacy();
 }
 async function savePixReceipt(date){
  if(!isAdmin()||!pixReceiptSelection)return;const form=$("pixReceiptForm");setBusy(form,true);$("pixReceiptError").hidden=true;
- try{if(date&&date>isoToday())throw new Error("O recebimento não pode ter data futura.");await Store.markPixPayment(pixReceiptSelection,date);await loadData(false);renderReceivables();$("pixReceiptDialog").close();toast(date?"Parcela recebida.":"Parcela reaberta.")}
+ try{if(date&&date>isoToday())throw new Error("O recebimento não pode ter data futura.");await Store.markPixPayment(pixReceiptSelection,date);await loadData(false);renderReceivables();$("pixReceiptDialog").close();toast(date?"Recebimento registrado.":"Recebimento reaberto.")}
  catch(err){$("pixReceiptError").textContent=err.message;$("pixReceiptError").hidden=false}finally{setBusy(form,false)}
 }
 function buildMonthlyReport(data,month){

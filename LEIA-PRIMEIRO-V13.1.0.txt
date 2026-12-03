@@ -1,0 +1,14 @@
+PALIVO TATTOO CONTROLE V13.1.0
+
+1. Esta atualização parte da V13.0.x já funcionando com o SQL V13.0.0.
+2. No SQL Editor do projeto Palivo controle, execute uma vez o arquivo ATUALIZAR-SUPABASE-V13.1.0.sql inteiro, de BEGIN até o SELECT final. Não cole dentro de outro BEGIN.
+3. Depois envie os arquivos deste ZIP à raiz do repositório controle-palivo-tattoo, substituindo os anteriores e mantendo a pasta assets.
+4. O SQL e as instruções podem ficar fora do envio ao GitHub. Enviar o SQL ao GitHub não o executa no Supabase.
+5. Confira V13.1.0 no topo do Controle após atualizar.
+
+Esta entrega não foi publicada, não executou SQL em produção e não enviou mensagens.
+Não envie estes arquivos ao repositório do site institucional palivotattoo.com.br.
+
+Vendas, estoque, recebimentos e cadastros existentes são preservados pela migração. A confirmação automática do sinal vale nos próximos salvamentos, sem atualização de agendamentos em lote.
+Pagar depois entra no faturamento bruto da venda. Só entra em Recebido líquido depois de marcar Receber, pela data informada.
+O aviso aparece no ícone Recebimentos ao abrir/atualizar o Controle, no vencimento e enquanto estiver em atraso. Não é notificação push do celular nem cobrança automática.
