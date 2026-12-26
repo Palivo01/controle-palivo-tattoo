@@ -163,3 +163,12 @@ a.whatsapp-contact,a.whatsapp-contact:hover,a.whatsapp-contact:focus,a.whatsapp-
 .client-next-appointment .ui-icon{width:17px;height:17px;margin-left:auto;flex-shrink:0}
 .history-appointment{display:block;width:100%;background:none;border:0;border-bottom:1px solid #38352e;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .history-appointment:hover{background:#ffffff06}.history-appointment:focus-visible{outline:2px solid #c6a15b;outline-offset:3px}
+
+
+/* V13.1.1: valores personalizados no PIX parcelado */
+.pix-schedule-row{grid-template-columns:75px minmax(0,1fr) minmax(0,1.3fr) auto}
+.pix-schedule-summary{font-size:13px;color:#72d99b;margin:12px 0 0}
+.pix-schedule-summary.pix-total-mismatch{color:#e4bc70}
+#pixSplitEqual{font-size:12px;padding:9px 12px;margin:10px 0}
+.pix-schedule-row input[readonly]{opacity:.65;cursor:default}
+@media(max-width:760px){.pix-schedule-row{grid-template-columns:65px minmax(0,1fr) minmax(0,1.25fr);gap:7px}.pix-schedule-row>small{grid-column:2/-1}.pix-schedule-row input{padding:10px 7px;font-size:14px}.pix-schedule-row>label{min-width:0}}

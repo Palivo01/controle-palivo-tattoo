@@ -1,6 +1,6 @@
 "use strict";
 const CREDIT_BPS=[0,309,579,609,799,809,819,949,968,1037,1105,1227,1238];
-let pixScheduleDraft=[],pixReceiptSelection="",financePrivacy=false;
+let pixScheduleDraft=[],pixScheduleManual=false,pixReceiptSelection="",financePrivacy=false;
 const cents=value=>Math.round(Number(value||0)*100);
 function creditAmount(s){return paymentParts(s).filter(p=>p.forma==="Cartão de crédito").reduce((n,p)=>n+cents(p.valor),0)/100}
 function creditCalculation(value,installments){
@@ -20,10 +20,33 @@ function isDeferredPayment(s){return ["PIX parcelado","Pagar depois"].includes(s
 function receivableLabel(p,s){return s?.forma_pagamento==="Pagar depois"?"Pagar depois":`${p.numero}ª parcela PIX`}
 function formPayment(){return {forma_pagamento:$("salePayment").value,valor:Number($("saleValue").value)||0,pagamentos:$("salePayment").value==="Misto"?[1,2].map(i=>({forma:$("paymentMethod"+i).value,valor:Number($("paymentValue"+i).value)||0})):[]}}
 function resetFinanceForm(){
- pixScheduleDraft=[];if(!$("creditInstallments"))return;$("payLaterDue").value=isoToday();$("creditInstallments").value="1";$("creditReceiptDate").value=isoToday();$("pixInstallmentCount").value=2;$("pixFirstDue").value=isoToday();$("pixScheduleRows").innerHTML="";
+ pixScheduleDraft=[];pixScheduleManual=false;if(!$("creditInstallments"))return;$("payLaterDue").value=isoToday();$("creditInstallments").value="1";$("creditReceiptDate").value=isoToday();$("pixInstallmentCount").value=2;$("pixFirstDue").value=isoToday();$("pixScheduleRows").innerHTML="";updatePixScheduleSummary();
 }
 function renderPixSchedule(){
- $("pixScheduleRows").innerHTML=pixScheduleDraft.map(p=>`<div class="pix-schedule-row"><span>${p.numero}ª parcela</span><strong class="private-value">${money(p.valor)}</strong><label>Vencimento<input type="date" data-pix-number="${p.numero}" value="${esc(p.vencimento)}" required ${p.recebido_em?"disabled":""}></label>${p.recebido_em?'<small>Pago</small>':""}</div>`).join("");
+ const locked=pixScheduleDraft.some(p=>p.recebido_em);
+ $("pixScheduleRows").innerHTML=pixScheduleDraft.map(p=>`<div class="pix-schedule-row"><span>${p.numero}ª parcela</span><label class="financial-private-field">Valor (R$)<input type="number" inputmode="decimal" min="0.01" step="0.01" data-pix-value="${p.numero}" value="${Number.isFinite(p.valor)?Number(p.valor).toFixed(2):''}" required ${locked?"readonly":""}></label><label>Vencimento<input type="date" data-pix-number="${p.numero}" value="${esc(p.vencimento)}" required ${locked?"disabled":""}></label>${p.recebido_em?'<small>Pago</small>':""}</div>`).join("");
+ $("pixSplitEqual").disabled=locked;updatePixScheduleSummary();
+}
+function updatePixScheduleSummary(){
+ const el=$("pixScheduleSummary");if(!el)return;
+ const total=cents($("saleValue").value),sum=pixScheduleDraft.reduce((n,p)=>n+(Number.isFinite(p.valor)?cents(p.valor):0),0),difference=total-sum;
+ const valid=pixScheduleDraft.length>0&&pixScheduleDraft.every(p=>Number.isFinite(p.valor)&&p.valor>0&&Math.abs(p.valor*100-cents(p.valor))<.000001);
+ el.textContent=`Parcelas: ${money(sum/100)} de ${money(total/100)} · ${difference>0?`Falta ${money(difference/100)}`:difference<0?`Excede ${money(-difference/100)}`:valid?'Total conferido':'Informe os valores das parcelas'}`;
+ el.classList.toggle('pix-total-mismatch',difference!==0||!valid);
+}
+function dividePixEqually(){
+ if(pixScheduleDraft.some(p=>p.recebido_em))return;
+ try{
+  const plan=splitPix($("saleValue").value,$("pixInstallmentCount").value,$("pixFirstDue").value||$("saleDate").value||isoToday());
+  pixScheduleDraft=plan.map((p,i)=>({...p,vencimento:pixScheduleDraft[i]?.vencimento||p.vencimento}));pixScheduleManual=false;renderPixSchedule();applyFinancePrivacy();
+ }catch(err){toast(err.message,"error")}
+}
+function changePixScheduleStructure(changeDates=false){
+ if(pixScheduleDraft.some(p=>p.recebido_em))return;
+ try{
+  const plan=splitPix($("saleValue").value,$("pixInstallmentCount").value,$("pixFirstDue").value||$("saleDate").value||isoToday());
+  pixScheduleDraft=plan.map((p,i)=>({...p,valor:pixScheduleManual?(pixScheduleDraft[i]?.valor??p.valor):p.valor,vencimento:changeDates?p.vencimento:(pixScheduleDraft[i]?.vencimento||p.vencimento)}));renderPixSchedule();applyFinancePrivacy();
+ }catch{updatePixScheduleSummary()}
 }
 function syncFinancePayment(regenerate=false){
  if(!$("creditDetails"))return;const payment=formPayment(),hasCredit=creditAmount(payment)>0,isPix=payment.forma_pagamento==="PIX parcelado",isLater=payment.forma_pagamento==="Pagar depois";
@@ -33,15 +56,15 @@ function syncFinancePayment(regenerate=false){
  $("creditDetails").hidden=!hasCredit;$("creditInstallments").required=hasCredit;$("creditReceiptDate").required=hasCredit;
  $("pixInstallmentFields").hidden=!isPix;$("pixInstallmentFields").disabled=!isPix;
  if(hasCredit){try{const result=creditCalculation(creditAmount(payment),$("creditInstallments").value);$("creditNetPreview").textContent=`Taxa ${result.taxa.toLocaleString("pt-BR")}% · Recebido ${money(result.liquido)}`}catch{$("creditNetPreview").textContent="Selecione as parcelas do cartão."}}
- if(isPix&&(!pixScheduleDraft.length||regenerate)&&!pixScheduleDraft.some(p=>p.recebido_em)){
+ if(isPix&&(!pixScheduleDraft.length||(regenerate&&!pixScheduleManual))&&!pixScheduleDraft.some(p=>p.recebido_em)){
   try{pixScheduleDraft=splitPix($("saleValue").value,$("pixInstallmentCount").value,$("pixFirstDue").value||$("saleDate").value||isoToday());renderPixSchedule()}catch{pixScheduleDraft=[];$("pixScheduleRows").innerHTML=""}
  }
  const paid=pixScheduleDraft.some(p=>p.recebido_em);$("pixInstallmentCount").disabled=paid;$("pixFirstDue").disabled=paid;
- applyFinancePrivacy();
+ updatePixScheduleSummary();applyFinancePrivacy();
 }
 function restoreSaleFinance(s){
  $("creditInstallments").value=s.credito_parcelas||"";$("creditReceiptDate").value=s.recebimento_data||s.data_atendimento;
- pixScheduleDraft=(Store.load().parcelas_pix||[]).filter(p=>p.venda_id===s.id).sort((a,b)=>a.numero-b.numero).map(p=>({...p,vencimento:p.vencimento}));
+ pixScheduleDraft=(Store.load().parcelas_pix||[]).filter(p=>p.venda_id===s.id).sort((a,b)=>a.numero-b.numero).map(p=>({...p,valor:Number(p.valor),vencimento:p.vencimento}));pixScheduleManual=!!pixScheduleDraft.length;
  if(pixScheduleDraft.length){$("payLaterDue").value=pixScheduleDraft[0].vencimento;$("pixInstallmentCount").value=pixScheduleDraft.length;$("pixFirstDue").value=pixScheduleDraft[0].vencimento}renderPixSchedule();syncFinancePayment();
 }
 function readSaleFinance(payload){
@@ -56,7 +79,9 @@ function readSaleFinance(payload){
  }else if(isPix){
   if(!pixScheduleDraft.length)throw new Error("Confira o valor e as parcelas do PIX.");
   plan=pixScheduleDraft.map(p=>({numero:p.numero,valor:p.valor,vencimento:$("pixScheduleRows").querySelector(`[data-pix-number="${p.numero}"]`)?.value||p.vencimento}));
-  if(plan.some(p=>!p.vencimento)||plan.reduce((n,p)=>n+cents(p.valor),0)!==cents(payload.valor))throw new Error("Confira os vencimentos e a soma das parcelas PIX.");
+  if(plan.length!==Number($("pixInstallmentCount").value)||plan.length>24||plan.some(p=>!Number.isFinite(p.valor)||p.valor<=0||Math.abs(p.valor*100-cents(p.valor))>.000001))throw new Error("Informe um valor maior que zero, com até duas casas decimais, para cada parcela PIX.");
+  if(plan.some((p,i)=>!p.vencimento||(i>0&&p.vencimento<=plan[i-1].vencimento)))throw new Error("Confira os vencimentos das parcelas PIX, em ordem crescente.");
+  if(plan.reduce((n,p)=>n+cents(p.valor),0)!==cents(payload.valor))throw new Error("A soma das parcelas PIX precisa fechar com o valor total da venda.");
  }
  return {credito_parcelas:hasCredit?installments:null,recebimento_data:hasCredit?$("creditReceiptDate").value:null,parcelas_pix:plan};
 }
@@ -97,7 +122,7 @@ function renderFinanceExtras(){
 function applyFinancePrivacy(){
  document.body.classList.toggle("finance-hidden",financePrivacy);
  const eye=$("financePrivacy");if(eye){eye.innerHTML=actionIcon(financePrivacy?"eyeOff":"eye");eye.setAttribute("aria-label",financePrivacy?"Mostrar valores":"Ocultar valores");eye.title=financePrivacy?"Mostrar valores":"Ocultar valores";eye.setAttribute("aria-pressed",String(financePrivacy))}
- const selectors='#metricRevenue,#metricTicket,#monthlyChart,#cityChart,#paymentChart,.recent-item>strong,.sale-value>strong,.sale-payment-detail,.client-finance,#clientHistory .history-item small.muted,#clientHistory .history-item>span,#mixedPaymentSummary,#netReceived,#netFees,#netOutstanding,.private-value,.deposit-status';
+ const selectors='#metricRevenue,#metricTicket,#monthlyChart,#cityChart,#paymentChart,.recent-item>strong,.sale-value>strong,.sale-payment-detail,.client-finance,#clientHistory .history-item small.muted,#clientHistory .history-item>span,#mixedPaymentSummary,#netReceived,#netFees,#netOutstanding,#pixScheduleSummary,.private-value,.deposit-status';
  for(const el of document.querySelectorAll(selectors)){el.classList.add("financial-private");el.setAttribute("aria-hidden",String(financePrivacy))}
  for(const id of ["saleValue","paymentValue1","paymentValue2","appointmentTotal","appointmentDepositValue","depositReminderValue"]){const el=$(id)?.closest("label");if(el){el.classList.add("financial-private-field");el.setAttribute("aria-hidden",String(financePrivacy))}}
  if($("showStyleRevenue")?.checked){$("stylesChart").classList.add("financial-private");$("stylesChart").setAttribute("aria-hidden",String(financePrivacy))}else{$("stylesChart")?.classList.remove("financial-private");$("stylesChart")?.removeAttribute("aria-hidden")}
@@ -105,7 +130,8 @@ function applyFinancePrivacy(){
 function initFinanceTools(){
  try{financePrivacy=localStorage.getItem("palivo_finance_hidden")==="1"}catch{}
  $("financePrivacy").onclick=()=>{financePrivacy=!financePrivacy;try{localStorage.setItem("palivo_finance_hidden",financePrivacy?"1":"0")}catch{}applyFinancePrivacy()};
- $("creditInstallments").onchange=()=>syncFinancePayment();$("pixInstallmentCount").oninput=$("pixFirstDue").onchange=()=>syncFinancePayment(true);
+ $("creditInstallments").onchange=()=>syncFinancePayment();$("pixInstallmentCount").oninput=()=>changePixScheduleStructure();$("pixFirstDue").onchange=()=>changePixScheduleStructure(true);$("pixSplitEqual").onclick=dividePixEqually;
+ $("pixScheduleRows").oninput=e=>{if(e.target.matches('[data-pix-value]')&&!pixScheduleDraft.some(p=>p.recebido_em)){const p=pixScheduleDraft.find(p=>p.numero===Number(e.target.dataset.pixValue));if(p){p.valor=e.target.value===''?NaN:Number(e.target.value);pixScheduleManual=true;updatePixScheduleSummary()}}};
  $("pixScheduleRows").onchange=e=>{if(e.target.matches('[data-pix-number]')){const p=pixScheduleDraft.find(p=>p.numero===Number(e.target.dataset.pixNumber));if(p)p.vencimento=e.target.value}};
  $("saleDate").addEventListener("change",()=>{if(!$("saleId").value){$("creditReceiptDate").value=$("saleDate").value;$("pixFirstDue").value=$("saleDate").value;syncFinancePayment(true)}});
  $("receivablesButton").onclick=()=>{if(!isAdmin())return;$("receivableMonth").value=isoToday().slice(0,7);renderReceivables();$("receivablesDialog").showModal()};
@@ -154,3 +180,4 @@ function printSalesReport(r){
  const w=window.open('about:blank','_blank');if(!w)throw new Error("Permita abrir a janela do relatório.");w.opener=null;
  w.document.write(`<!doctype html><html lang="pt-BR"><meta charset="UTF-8"><title>Palivo ${esc(r.month)}</title><style>body{font:12px Arial;color:#111;margin:30px}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin:18px 0}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}small{color:#555}@page{size:A4 landscape;margin:12mm}</style><h1>Palivo Tattoo Studio</h1><h2>Relatório mensal · ${esc(r.month)}</h2><p>Faturamento bruto: <b>${money(r.gross)}</b> · Recebido líquido: <b>${money(r.net)}</b> · Taxas: <b>${money(r.fees)}</b></p>${r.unknown?`<p>${r.unknown} venda(s) de cartão sem parcelas informadas, pendentes de cálculo líquido.</p>`:""}<h3>Vendas do mês</h3><table><thead><tr><th>Data</th><th>Cliente</th><th>Cidade</th><th>Estilos</th><th>Pagamento</th><th>Valor bruto</th></tr></thead><tbody>${r.sales.map(s=>`<tr><td>${formatDate(s.data_atendimento)}</td><td>${esc(s.cliente)}</td><td>${esc(s.cidade)}</td><td>${esc((s.estilos||[]).join(', '))}</td><td>${esc(salePaymentDescription(s))}</td><td>${money(s.valor)}</td></tr>`).join('')}</tbody></table><h3>Recebimentos do mês</h3><small>Inclui parcelas de vendas de meses anteriores. Líquido após taxas de cartão.</small><table><thead><tr><th>Data</th><th>Cliente</th><th>Forma</th><th>Bruto recebido</th><th>Taxa</th><th>Líquido</th></tr></thead><tbody>${r.receipts.map(e=>`<tr><td>${formatDate(e.data)}</td><td>${esc(e.cliente)}</td><td>${esc(e.forma)}</td><td>${money(e.bruto)}</td><td>${money(e.taxa)}</td><td>${money(e.liquido)}</td></tr>`).join('')}</tbody></table></html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},300);
 }
+

@@ -1,0 +1,17 @@
+PALIVO TATTOO CONTROLE — V13.1.1
+
+PIX PARCELADO
+Agora é possível informar o valor de cada parcela, mantendo seus vencimentos.
+O resumo mostra o total distribuído e quanto falta ou excede o valor da venda.
+O salvamento exige valores positivos, até duas casas decimais e soma exata.
+O botão Dividir igualmente continua disponível para preencher os valores.
+Valores personalizados são preservados ao alterar o total ou as datas.
+Planos com recebimentos registrados continuam protegidos contra alterações.
+
+INSTALAÇÃO
+Extraia o ZIP e atualize os arquivos do repositório controle-palivo-tattoo.
+A pasta assets deve continuar dentro da raiz do projeto.
+Nenhum SQL novo é necessário para esta atualização da V13.1.0.
+
+Nenhuma venda, parcela recebida ou saldo de estoque é alterado automaticamente.
+Base: main, commit 261ef396baa8b603b10b3b11f87099af9820f9de.
