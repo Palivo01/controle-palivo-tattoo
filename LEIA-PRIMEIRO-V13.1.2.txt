@@ -1,0 +1,15 @@
+PALIVO TATTOO CONTROLE — V13.1.2
+
+No computador, os botões e os números de WhatsApp passam a chamar o aplicativo
+instalado pelo protocolo whatsapp://, em vez de forçar o WhatsApp Web.
+A abertura depende de o aplicativo estar instalado e associado a esse protocolo.
+O aplicativo/conta utilizado é determinado pelo sistema do computador.
+O Chrome pode pedir confirmação para abrir o aplicativo no primeiro clique.
+
+No celular, o encaminhamento existente foi preservado.
+Inclui os valores personalizados das parcelas PIX da V13.1.1.
+
+Extraia e envie os arquivos para o repositório controle-palivo-tattoo.
+Nenhum SQL novo é necessário.
+Nenhuma venda, saldo de estoque ou recebimento existente é alterado.
+Base: main, commit 8d87f0cf4ffb3abbbe33a062a5939b79a6cf045d.

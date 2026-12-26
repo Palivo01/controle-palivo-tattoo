@@ -90,17 +90,23 @@ function whatsappDigits(value){
   if(!/^55\d{10,11}$/.test(digits))throw new Error("Cadastre um WhatsApp válido com DDD para este cliente.");
   return digits;
 }
+function isWhatsappMobile(){
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+function whatsappDestination(client,message=""){
+  const base=isWhatsappMobile()?"https://api.whatsapp.com/send/":"whatsapp://send";
+  return `${base}?phone=${whatsappDigits(client?.whatsapp)}${message?`&text=${encodeURIComponent(message)}`:""}`;
+}
 function clientWhatsappUrl(client,message){
   if(!String(message||"").trim())throw new Error("Escreva a mensagem antes de abrir o WhatsApp.");
   const text=String(message).trim();
   if(text.includes(String.fromCharCode(65533)))throw new Error("Esta mensagem contém caracteres quebrados. Feche e reabra a mensagem para gerar o texto novamente.");
-  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  const base=mobile?"https://api.whatsapp.com/send/":"https://web.whatsapp.com/send/";
-  return `${base}?phone=${whatsappDigits(client?.whatsapp)}&text=${encodeURIComponent(text)}`;
+  return whatsappDestination(client,text);
 }
 function launchClientWhatsapp(id,message){
   const c=Store.load().clientes.find(c=>c.id===id);if(!c)throw new Error("Cliente não encontrado.");
   const url=clientWhatsappUrl(c,message);
+  if(!isWhatsappMobile()){window.location.href=url;return}
   const tab=window.open("about:blank","_blank");
   if(!tab)throw new Error("Permita abrir uma nova aba para continuar no WhatsApp.");
   tab.opener=null;tab.location.href=url;
@@ -162,7 +168,7 @@ function formatWhatsapp(value){
 function whatsappIcon(){return '<svg class="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2a9.84 9.84 0 0 0-8.47 14.84L2 22l5.28-1.52A9.95 9.95 0 1 0 12.04 2Zm0 18.16a8.25 8.25 0 0 1-4.2-1.15l-.3-.18-3.13.9.83-3.05-.2-.31a8.19 8.19 0 1 1 7 3.79Zm4.5-6.13c-.25-.12-1.46-.72-1.69-.8-.23-.09-.4-.13-.57.12-.17.25-.65.8-.8.96-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.24a7.48 7.48 0 0 1-1.39-1.73c-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.13-.57-1.38-.78-1.89-.2-.49-.41-.42-.57-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.12.17 1.78 2.71 4.3 3.8.6.26 1.07.42 1.44.54.6.19 1.15.16 1.58.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.11-.23-.17-.48-.3Z"/></svg>'}
 function whatsappContact(c){
  if(!c.whatsapp)return '<span class="muted contact-missing">WhatsApp não informado</span>';
- try{return `<a class="whatsapp-contact" href="https://wa.me/${whatsappDigits(c.whatsapp)}" target="_blank" rel="noopener noreferrer">${whatsappIcon()}<span>${esc(formatWhatsapp(c.whatsapp))}</span></a>`}
+ try{return `<a class="whatsapp-contact" href="${esc(whatsappDestination(c))}"${isWhatsappMobile()?' target="_blank" rel="noopener noreferrer"':""}>${whatsappIcon()}<span>${esc(formatWhatsapp(c.whatsapp))}</span></a>`}
  catch{return `<span class="whatsapp-contact">${whatsappIcon()}<span>${esc(formatWhatsapp(c.whatsapp))}</span></span>`}
 }
 function genderBadge(gender){const value=["Homem","Mulher"].includes(gender)?gender:"Não informado";return `<span class="gender-icon gender-${value==="Homem"?"man":value==="Mulher"?"woman":"unknown"}" role="img" aria-label="${esc(value)}" title="${esc(value)}">${filledClientIcon()}</span>`}
